@@ -1,0 +1,35 @@
+{
+  "nodes": [
+    { "id": "trigger-1", "type": "trigger_start", "data": { "label": "Bắt đầu" } },
+    { "id": "char-1", "type": "character", "data": { "name": "Người đọc sách", "description": "Cô gái trẻ, kính gọng mỏng, áo len kem", "generateImage": true } },
+    { "id": "asset-1", "type": "asset", "data": { "name": "Máy lọc nước", "description": "Máy lọc nước điện giải ion kiềm, thân trắng", "image": "tests/fixtures/pixel.png" } },
+    { "id": "bg-1", "type": "background", "data": { "description": "Góc bếp hiện đại, nắng sớm" } },
+    { "id": "script-1", "type": "script", "data": { "topic": "Lối sống chậm", "style": "cinematic", "duration": 8, "aspectRatio": "9:16", "fps": 24, "shots": [
+      { "title": "Cảnh 1", "description": "Cô gái rót nước từ máy lọc", "dialogue": "Bắt đầu ngày mới bằng ly nước sạch." },
+      { "title": "Cảnh 2", "description": "Cận cảnh máy lọc nước", "dialogue": "Nguồn nước tinh khiết cho cả nhà." },
+      { "title": "Cảnh 3", "description": "Cô gái mỉm cười uống nước", "dialogue": "Sống chậm, sống lành." }
+    ] } },
+    { "id": "scene-1", "type": "scene", "data": { "sceneIndex": 0, "model": "veo-3.1-fast-generate-preview" } },
+    { "id": "scene-2", "type": "scene", "data": { "sceneIndex": 1, "model": "veo-3.1-fast-generate-preview" } },
+    { "id": "scene-3", "type": "scene", "data": { "sceneIndex": 2, "model": "veo-3.1-fast-generate-preview" } },
+    { "id": "seq-1", "type": "sequence", "data": { "transition": "fade", "transitionDurationFrames": 15 } },
+    { "id": "txt-1", "type": "textOverlay", "data": { "subtitles": true, "titles": true } },
+    { "id": "render-1", "type": "render", "data": { "label": "Remotion render" } },
+    { "id": "export-1", "type": "export", "data": { "label": "Xuất phim" } }
+  ],
+  "edges": [
+    { "source": "trigger-1", "target": "script-1" },
+    { "source": "char-1", "target": "script-1" },
+    { "source": "asset-1", "target": "script-1" },
+    { "source": "bg-1", "target": "script-1" },
+    { "source": "script-1", "target": "scene-1" },
+    { "source": "script-1", "target": "scene-2" },
+    { "source": "script-1", "target": "scene-3" },
+    { "source": "scene-1", "target": "seq-1" },
+    { "source": "scene-2", "target": "seq-1" },
+    { "source": "scene-3", "target": "seq-1" },
+    { "source": "seq-1", "target": "txt-1" },
+    { "source": "txt-1", "target": "render-1" },
+    { "source": "render-1", "target": "export-1" }
+  ]
+}

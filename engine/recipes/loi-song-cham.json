@@ -1,0 +1,42 @@
+{
+  "nodes": [
+    { "id": "trigger-1", "type": "trigger_start", "data": { "label": "Bắt đầu dự án" } },
+    { "id": "char-1", "type": "character", "data": { "name": "Người đọc sách", "description": "Cô gái trẻ, phong cách thư thái, kính gọng mỏng, áo len kem, gương mặt bình yên" } },
+    { "id": "asset-1", "type": "asset", "data": { "name": "Sách & Ly nước", "description": "Sách bìa cứng và ly nước lọc thủy tinh trong suốt, có đá và lát chanh" } },
+    { "id": "bg-1", "type": "background", "data": { "description": "Góc phòng đọc ấm cúng, kệ sách gỗ, nắng chiều qua rèm" } },
+    {
+      "id": "script-1",
+      "type": "script",
+      "data": {
+        "topic": "Lối sống chậm: Thư giãn cùng sách và nước tinh khiết",
+        "style": "cinematic",
+        "duration": 8,
+        "aspectRatio": "9:16",
+        "fps": 24,
+        "shots": [
+          { "title": "Cảnh 1: Lật sách", "description": "Cận cảnh bàn tay lật nhẹ trang sách cũ, nắng xuyên kẽ tay", "dialogue": "Giữa những bộn bề, mình chọn dừng lại một chút..." },
+          { "title": "Cảnh 2: Uống nước", "description": "Nhân vật cầm ly nước, uống một ngụm nhỏ, bọt nước li ti chuyển động", "dialogue": "...để lắng nghe bản thân và nạp lại năng lượng." },
+          { "title": "Cảnh 3: Thư thái", "description": "Nhân vật mỉm cười nhìn ra cửa sổ, ly nước và sách trên bàn gỗ", "dialogue": "Hạnh phúc đôi khi chỉ là một cuốn sách hay và một ly nước sạch." }
+        ]
+      }
+    },
+    { "id": "scene-1", "type": "scene", "data": { "sceneIndex": 0, "model": "veo-3.1-fast-generate-preview", "label": "Cảnh 1" } },
+    { "id": "scene-2", "type": "scene", "data": { "sceneIndex": 1, "model": "veo-3.1-fast-generate-preview", "label": "Cảnh 2" } },
+    { "id": "scene-3", "type": "scene", "data": { "sceneIndex": 2, "model": "veo-3.1-fast-generate-preview", "label": "Cảnh 3" } },
+    { "id": "concat-1", "type": "concat", "data": { "label": "Ghép 3 cảnh → 1 phim" } },
+    { "id": "export-1", "type": "export", "data": { "label": "Review & Xuất phim" } }
+  ],
+  "edges": [
+    { "id": "e-t-s", "source": "trigger-1", "target": "script-1" },
+    { "id": "e-c-s", "source": "char-1", "target": "script-1" },
+    { "id": "e-a-s", "source": "asset-1", "target": "script-1" },
+    { "id": "e-b-s", "source": "bg-1", "target": "script-1" },
+    { "id": "e-s-sc1", "source": "script-1", "target": "scene-1" },
+    { "id": "e-s-sc2", "source": "script-1", "target": "scene-2" },
+    { "id": "e-s-sc3", "source": "script-1", "target": "scene-3" },
+    { "id": "e-sc1-cc", "source": "scene-1", "target": "concat-1" },
+    { "id": "e-sc2-cc", "source": "scene-2", "target": "concat-1" },
+    { "id": "e-sc3-cc", "source": "scene-3", "target": "concat-1" },
+    { "id": "e-cc-ex", "source": "concat-1", "target": "export-1" }
+  ]
+}

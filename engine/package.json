@@ -1,0 +1,32 @@
+{
+  "name": "magic-motion-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Magic Motion — engine headless chạy node-graph gen video AI (Phase 0: mock, không tốn API)",
+  "scripts": {
+    "render": "tsx src/index.ts render",
+    "models": "tsx src/models.ts",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@google/genai": "^1.52.0",
+    "remotion": "4.0.469",
+    "@remotion/bundler": "4.0.469",
+    "@remotion/renderer": "4.0.469",
+    "@remotion/transitions": "4.0.469",
+    "@remotion/media-utils": "4.0.469",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "_note": "Recipe TEST 1 CẢNH — verify pipeline Veo thật với chi phí tối thiểu (~1/3 recipe full). Chạy: pnpm render recipes/loi-song-cham-1canh.json --real",
+  "nodes": [
+    { "id": "trigger-1", "type": "trigger_start", "data": { "label": "Bắt đầu (test)" } },
+    { "id": "char-1", "type": "character", "data": { "name": "Người đọc sách", "description": "Cô gái trẻ, phong cách thư thái, kính gọng mỏng, áo len kem, gương mặt bình yên" } },
+    { "id": "asset-1", "type": "asset", "data": { "name": "Sách & Ly nước", "description": "Sách bìa cứng và ly nước lọc thủy tinh trong suốt, có đá và lát chanh" } },
+    { "id": "bg-1", "type": "background", "data": { "description": "Góc phòng đọc ấm cúng, kệ sách gỗ, nắng chiều qua rèm" } },
+    {
+      "id": "script-1",
+      "type": "script",
+      "data": {
+        "topic": "Lối sống chậm: Thư giãn cùng sách và nước tinh khiết",
+        "style": "cinematic",
+        "duration": 8,
+        "aspectRatio": "9:16",
+        "fps": 24,
+        "shots": [
+          { "title": "Cảnh 1: Lật sách", "description": "Cận cảnh bàn tay lật nhẹ trang sách cũ, nắng xuyên kẽ tay", "dialogue": "Giữa những bộn bề, mình chọn dừng lại một chút..." }
+        ]
+      }
+    },
+    { "id": "scene-1", "type": "scene", "data": { "sceneIndex": 0, "model": "veo-3.1-fast-generate-preview", "label": "Cảnh 1" } },
+    { "id": "concat-1", "type": "concat", "data": { "label": "Ghép (1 cảnh)" } },
+    { "id": "export-1", "type": "export", "data": { "label": "Review & Xuất phim (test)" } }
+  ],
+  "edges": [
+    { "id": "e-t-s", "source": "trigger-1", "target": "script-1" },
+    { "id": "e-c-s", "source": "char-1", "target": "script-1" },
+    { "id": "e-a-s", "source": "asset-1", "target": "script-1" },
+    { "id": "e-b-s", "source": "bg-1", "target": "script-1" },
+    { "id": "e-s-sc1", "source": "script-1", "target": "scene-1" },
+    { "id": "e-sc1-cc", "source": "scene-1", "target": "concat-1" },
+    { "id": "e-cc-ex", "source": "concat-1", "target": "export-1" }
+  ]
+}

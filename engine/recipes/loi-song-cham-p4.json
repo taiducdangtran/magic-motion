@@ -1,0 +1,46 @@
+{
+  "nodes": [
+    { "id": "trigger-1", "type": "trigger_start", "data": { "label": "Bắt đầu dự án" } },
+    { "id": "char-1", "type": "character", "data": { "name": "Người đọc sách", "description": "Cô gái trẻ, phong cách thư thái, kính gọng mỏng, áo len kem" } },
+    { "id": "asset-1", "type": "asset", "data": { "name": "Sách & Ly nước", "description": "Sách bìa cứng và ly nước lọc thủy tinh trong suốt" } },
+    { "id": "bg-1", "type": "background", "data": { "description": "Góc phòng đọc ấm cúng, kệ sách gỗ, nắng chiều qua rèm" } },
+    {
+      "id": "script-1",
+      "type": "script",
+      "data": {
+        "topic": "Lối sống chậm",
+        "style": "cinematic",
+        "duration": 8,
+        "aspectRatio": "9:16",
+        "fps": 24,
+        "shots": [
+          { "title": "Cảnh 1: Lật sách", "description": "Cận cảnh bàn tay lật nhẹ trang sách cũ", "dialogue": "Giữa những bộn bề, mình chọn dừng lại một chút..." },
+          { "title": "Cảnh 2: Uống nước", "description": "Nhân vật cầm ly nước, uống một ngụm nhỏ", "dialogue": "...để lắng nghe bản thân và nạp lại năng lượng." },
+          { "title": "Cảnh 3: Thư thái", "description": "Nhân vật mỉm cười nhìn ra cửa sổ", "dialogue": "Hạnh phúc đôi khi chỉ là một cuốn sách hay và một ly nước sạch." }
+        ]
+      }
+    },
+    { "id": "scene-1", "type": "scene", "data": { "sceneIndex": 0, "model": "veo-3.1-fast-generate-preview" } },
+    { "id": "scene-2", "type": "scene", "data": { "sceneIndex": 1, "model": "veo-3.1-fast-generate-preview" } },
+    { "id": "scene-3", "type": "scene", "data": { "sceneIndex": 2, "model": "veo-3.1-fast-generate-preview" } },
+    { "id": "seq-1", "type": "sequence", "data": { "transition": "fade", "transitionDurationFrames": 15, "transitionsByCut": [{ "type": "slide", "direction": "from-right", "durationInFrames": 18 }] } },
+    { "id": "txt-1", "type": "textOverlay", "data": { "subtitles": true, "titles": true } },
+    { "id": "render-1", "type": "render", "data": { "label": "Remotion render 1 pass" } },
+    { "id": "export-1", "type": "export", "data": { "label": "Review & Xuất phim" } }
+  ],
+  "edges": [
+    { "source": "trigger-1", "target": "script-1" },
+    { "source": "char-1", "target": "script-1" },
+    { "source": "asset-1", "target": "script-1" },
+    { "source": "bg-1", "target": "script-1" },
+    { "source": "script-1", "target": "scene-1" },
+    { "source": "script-1", "target": "scene-2" },
+    { "source": "script-1", "target": "scene-3" },
+    { "source": "scene-1", "target": "seq-1" },
+    { "source": "scene-2", "target": "seq-1" },
+    { "source": "scene-3", "target": "seq-1" },
+    { "source": "seq-1", "target": "txt-1" },
+    { "source": "txt-1", "target": "render-1" },
+    { "source": "render-1", "target": "export-1" }
+  ]
+}
