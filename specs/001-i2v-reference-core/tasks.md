@@ -7,6 +7,22 @@
 > executor/graph — chỉ interface `Provider` + adapter + node `cameraPath` + provider `annotate` + router.
 > ⚠️ **Phase 3 (SPIKE) là GATE:** không chạy Phase 4+ trước khi spike PASS.
 
+## Trạng thái brownfield (đã có Phase 6 — ĐỪNG làm lại)
+
+> Đối chiếu code thật `engine/src/` (verify 2026-07-06). Giảm việc: nhiều phần chỉ WIRE, không viết mới.
+
+**✅ ĐÃ CÓ — chỉ wire/xác nhận, KHÔNG viết lại:**
+- `RefImage.role='first_frame'` **đã khai báo** (`engine/src/engine/types.ts:77`) → **T003 chỉ thêm** `i2vMode` + `CameraPathSpec` (role có sẵn).
+- **US2 subject-ref gần như XONG** (T017-T019 chỉ wire `i2vMode` + test): veo `config.referenceImages`≤3 / kling `multi-image2video` v1-6 / seedance `content[].role` + `refNode` + canonical `googleImage`/Nano Banana đều đã chạy Phase 6.
+- `router` (imageProvider/ttsProvider), `JobRunner` cache, executor Kahn+typed-port → có sẵn, **KHÔNG đụng**.
+
+**🔶/❌ VIẾT MỚI thật sự (trọng tâm build):**
+- `i2vMode` param trên `Provider.generateVideo` (T004) — hiện chỉ có `referenceImages?`, chưa có mode.
+- `AnnotateProvider` (T005) — chưa có.
+- **US1 first_frame LOCK** (T012-T016): role khai rồi nhưng **adapter CHƯA xử first_frame riêng** (hiện chỉ subject) → build map ảnh khung đầu 3 adapter.
+- **US3 camera** (T020-T024): `cameraPath` node + `annotate.ts` + `camera_path` map — **chưa có gì**.
+- `spike-i2v.ts` + test `i2v-nodes`/`i2v-providers` — chưa có.
+
 ## Phase 1: Setup
 
 - [ ] T001 Xác nhận baseline xanh trước khi thêm: `cd engine && pnpm test` (72/72) + `pnpm exec tsc --noEmit` sạch
