@@ -1,79 +1,70 @@
-# Magic Motion — Golden Record
+# Magic Motion
 
-> Bản chính (single source of truth) của dự án. Cập nhật vào đây khi có quyết định mới.
-> Dữ liệu khảo sát chi tiết nền tảng: xem [`2pm-platform-findings.md`](./2pm-platform-findings.md).
+> Engine **headless** tạo video AI bằng **node-graph** (tư duy ComfyUI) kết hợp **scene-based** (tư
+> duy Google Flow/Veo): AI sinh cảnh → tự động dựng/ghép → xuất bản. Dùng nội bộ cho 3 thương hiệu
+> Thế Giới Lọc Tổng / Fuji Smart / Thế Giới Điện Giải.
 
-**Trạng thái:** 🟡 Khởi động — đang khảo sát & định hướng, CHƯA code.
-**Ngày mở dự án:** 2026-07-03
-**Chủ dự án:** anh (chủ 2PM + 3 brand TGLT/Fuji/TGĐG).
+**Trạng thái:** 🟢 Engine chạy được — **Phase 0–6 hoàn tất & verify live** (72/72 test pass, gồm
+render Remotion thật). Feature kế tiếp: **`001-i2v-reference-core`** (đang ở spec/plan).
 
 ---
 
-## 1. Mục tiêu
+## Cái gì ở đâu — bản đồ cấu trúc
 
-Xây trên nền tảng **2PM Agent Builder** (`api.2pm.space` — hệ thống nội bộ của công ty) một hệ **tạo video AI**, kết hợp:
+Mở repo là hiểu ngay. Root chia **3 loại**: code · kế hoạch · tham khảo.
 
-- **Tư duy node-graph của ComfyUI** — nối các bước xử lý thành luồng kéo-thả.
-- **Tư duy scene-based của Google Flow (Veo)** — dựng video theo từng cảnh/storyboard.
+```text
+Magic Motion/
+├── engine/            ★ CODE sản phẩm (TypeScript, pnpm). Xem engine/README.md.
+│   ├── src/
+│   │   ├── engine/    core node-graph: executor, graph, jobs (cache), registry, types
+│   │   ├── nodes/     node nghiệp vụ theo STAGE: input · script · scene · assembly · audio (+ index barrel)
+│   │   ├── providers/ tích hợp ngoài: veo/kling/seedance (video), googleImage, elevenlabs (TTS),
+│   │   │              ffmpeg + remotion (renderer), router, mock
+│   │   ├── remotion/  composition Remotion (dựng transition + text)
+│   │   ├── index.ts   CLI: pnpm render <recipe.json>
+│   │   └── models.ts  liệt kê model
+│   ├── recipes/       recipe JSON mẫu (xem recipes/README.md)
+│   ├── scripts/       script verify thủ công theo phase
+│   └── tests/         vitest — 10 file, phủ Phase 2/4/5/6 + integration render
+│
+├── .specify/          ★ KẾ HOẠCH SỐNG (spec-kit, committed): constitution + BACKLOG + config
+├── specs/             ★ Spec/plan/tasks từng feature (spec-kit output, committed)
+│   └── 001-i2v-reference-core/
+│
+├── plans/             🔒 Archive + research nội bộ (gitignore — KHÔNG lên git)
+├── references/        🔒 14 repo tham khảo clone về (gitignore)
+└── README.md          ← file này (điểm vào)
+```
 
-**Pipeline mục tiêu (đầy đủ):** AI sinh cảnh → tự động ghép/dựng → xuất bản.
+## 3 khu kế hoạch (đọc theo thứ tự khi cần)
 
-## 2. Quyết định đã chốt
-
-| Ngày | Quyết định | Ghi chú |
+| Khu | Chứa gì | Khi nào đọc |
 |---|---|---|
-| 2026-07-03 | **Tên: Magic Motion** | Nằm trong hệ "Magic" của 2PM. Logic: *Canvas làm ảnh → Motion làm video*. Tránh trùng ComfyUI/Google Flow. Node-type slug dự kiến `magic_motion`. |
-| 2026-07-03 | Hướng: **xây TRÊN 2PM** (không dùng tool rời) | Anh chọn. |
-| 2026-07-03 | Phạm vi: **pipeline đầy đủ** gen → dựng → xuất | Anh chọn. |
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Hiến pháp — 6 bài toán North-Star + nguyên tắc | Định hướng, quyết định lớn |
+| [`.specify/BACKLOG.md`](.specify/BACKLOG.md) | Danh sách feature tương lai | Chọn việc tiếp theo |
+| [`specs/<feature>/`](specs/) | spec → plan → tasks từng feature | Bắt tay code 1 feature |
+| [`plans/`](plans/) 🔒 | KE-HOACH gốc (lịch sử thiết kế + roadmap), nhật ký phase, research đối thủ | Tra cứu bối cảnh, tư liệu |
 
-## 3. Phát hiện then chốt (định hình cả dự án)
+**Nguồn kế hoạch SỐNG = `.specify/`.** `plans/` = archive + kho tư liệu (nhạy cảm, cố ý không lên
+git). Không gộp hai khu này.
 
-1. **2PM đã đi được nửa đường:** đã có sẵn tool **Script Storyboard** (= "Flow" scene-based) + node-type media `magic_canvas`, `script_storyboard` + workflow canvas node-graph + một **spec "Magic Studio" đã duyệt** (28/06) đặt nền UI cho media.
+## Chạy thử (60 giây)
 
-2. **Chính spec Magic Studio đã định vị Magic Motion là "future work":** các mục *video-gen (Veo/Kling/Runway/Luma), timeline dựng-ghép, pipeline Storyboard→video* được spec **cố ý để ngoài phạm vi v1** — đó chính xác là thứ Magic Motion sẽ làm. → Mình xây tiếp trên nền đã có, không vẽ lại.
-
-3. **2PM KHÔNG phải engine render (khác ComfyUI):** cả ~90 model trong hệ đều là **LLM text** (Claude/GPT/Gemini/Grok/Qwen/DeepSeek/GLM...), có vision nhưng **không có model sinh ảnh/video**, không có GPU/diffusion. → 2PM không thể (và không nên) "trở thành" ComfyUI.
-
-## 4. Định hướng kiến trúc (đề xuất, chưa chốt)
-
-**Nguyên tắc:** 2PM đóng vai **"đạo diễn"**, không phải **"thợ render"**.
-
-```
-[Ý tưởng/Brief]
-      │
-      ▼
-[Script Storyboard]  ← ĐÃ CÓ (Flow-like: scene/voice/shots/aspect/prompt)
-      │
-      ▼
-[Node-graph điều phối]  ← ĐÃ CÓ (workflow canvas + code node)
-      │
-      ▼
-[Tool gọi video-gen ngoài]  ← THIẾU: Veo / Kling / Seedance / ComfyUI Cloud (qua API)
-      │
-      ▼
-[Ghép/dựng tự động]  ← THIẾU: khuyến nghị render HEADLESS (ffmpeg / Remotion), KHÔNG tự xây timeline editor ở v1
-      │
-      ▼
-[Xuất video: 16:9 / 9:16 / 1:1]
+```bash
+cd engine
+pnpm install
+pnpm test                                   # 72 test — mock, không tốn API
+pnpm render recipes/loi-song-cham.json      # render MOCK (không gọi API)
 ```
 
-**Cảnh báo phần khó nhất:** tự xây "timeline editor dựng-ghép" ≈ làm một CapCut trên web → rất nặng. v1 nên **render headless từ storyboard** (đã có scene + duration + thứ tự) thay vì editor tay.
+Render THẬT (tốn tiền — gọi Veo): `GEMINI_API_KEY=... pnpm render recipes/loi-song-cham.json --real`.
+Chi tiết: [engine/README.md](engine/README.md).
 
-## 5. Câu hỏi đang chặn (cần anh trả lời để lên plan)
+## Pipeline (node-graph)
 
-1. **[QUAN TRỌNG NHẤT] Có truy cập source code repo 2PM không?** (spec tham chiếu `apps/web`, `apps/api`, migrations)
-   - **Có repo** → xây thành tính năng sản phẩm thật (node-type video, tool Veo/Kling, pipeline, Studio UI). *Cần: đường dẫn repo trên máy.*
-   - **Không repo** → chỉ dựng được ở **tầng cấu hình qua MCP** (agent + workflow + storyboard); phần "tool gọi video-gen" phải nhờ team dev 2PM thêm → bị chặn một phần.
-2. **"Magic Canvas" hiện làm gì?** (có phải tạo/sửa ảnh AI không → quyết định nguồn ảnh cho pipeline)
-3. **Video đầu ra ưu tiên loại nào cho v1?** TVC sản phẩm (16:9) hay content social ngắn (9:16)?
-
-## 6. Bước tiếp theo
-
-- [ ] Anh trả lời 3 câu ở §5 (ưu tiên câu 1).
-- [ ] Chốt engine video-gen cho v1 (Veo? Kling? ComfyUI Cloud? — cân nhắc chi phí/chất lượng/tỉ lệ).
-- [ ] Vẽ kiến trúc pipeline chi tiết + plan build từng bước (làm tới đâu duyệt tới đó).
-
-## 7. Kết nối kỹ thuật (đã thiết lập)
-
-- MCP server `2pm-agent-builder` đã cắm vào Claude Code (SSE, scope user, `~/.claude.json`, header `X-API-Key`). Cho phép Claude điều khiển thẳng 2PM: tạo/sửa agent, workflow canvas, tool/skill/knowledge/memory, storyboard, xem trace.
-- Doc nền tảng: gọi `list_doc_topics()` + `read_docs(topic)` (45+ topic) trong MCP.
+```text
+trigger → [character/asset/background] → script → scene(gen video) ─┐
+                                                                    ├→ sequence → textOverlay → voice → audioMix → render → (video cuối)
+                                                    (hoặc nhánh gọn: scene → concat → export)
+```
