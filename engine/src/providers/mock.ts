@@ -1,4 +1,4 @@
-import type { Provider, PortValue, Renderer } from '../engine/types.js'
+import type { Provider, PortValue, Renderer, RefImage } from '../engine/types.js'
 import { hashKey } from '../engine/jobs.js'
 
 /**
@@ -7,7 +7,7 @@ import { hashKey } from '../engine/jobs.js'
  * Phase 1 thay bằng provider thật (Veo/Kling/Seedance) — cùng interface Provider.
  */
 export const mockProvider: Provider = {
-  async generateVideo({ model, prompt, aspectRatio, durationSeconds, referenceImages }): Promise<PortValue> {
+  async generateVideo({ model, prompt, aspectRatio, durationSeconds, referenceImages, i2vMode }): Promise<PortValue> {
     return {
       type: 'video',
       value: {
@@ -17,7 +17,17 @@ export const mockProvider: Provider = {
         aspectRatio,
         durationSeconds,
         referenceImageCount: referenceImages?.length ?? 0,
+        i2vMode: i2vMode ?? 'subject', // feature 001 — phản chiếu mode cho test assert (mặc định subject)
       },
+    }
+  },
+  async annotate({ image, path }): Promise<RefImage> {
+    // feature 001 offline: ảnh annotated placeholder — ghi SỐ điểm path vào uri để test assert (0 mạng).
+    return {
+      uri: `mock://annotated/${path.points.length}pts-${hashKey(path)}.png`,
+      mimeType: 'image/png',
+      role: 'first_frame',
+      bytes: image?.bytes,
     }
   },
   async generateImage({ prompt, model }): Promise<PortValue> {

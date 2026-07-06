@@ -4,7 +4,7 @@
  * router nhìn tên model → gọi đúng adapter (veo / kling / seedance). Node scene & engine KHÔNG đổi.
  * Giữ luật ranh giới: thêm model mới = thêm 1 adapter + 1 dòng route, không đụng engine.
  */
-import type { Provider, PortValue } from '../engine/types.js'
+import type { Provider, PortValue, AnnotateProvider } from '../engine/types.js'
 
 /** Suy ra "họ model" từ tên model (khớp chuỗi con — bền với hậu tố -preview / -pro / region prefix). */
 export function defaultRoute(model: string): string {
@@ -21,6 +21,7 @@ export interface RouterOptions {
   fallback?: string // key dùng khi route không nhận ra model (vd 'veo')
   ttsProvider?: Provider // Phase 5 — provider TTS riêng (ElevenLabs); tách khỏi route video theo model
   imageProvider?: Provider // Phase 6 — provider text-to-image riêng (googleImage/Nano Banana)
+  annotateProvider?: AnnotateProvider // feature 001 — provider vẽ đường bay lên ảnh (annotate.ts / mock)
 }
 
 export function createRouterProvider(opts: RouterOptions): Provider {
@@ -53,6 +54,11 @@ export function createRouterProvider(opts: RouterOptions): Provider {
       // Phase 6: sinh ảnh reference uỷ cho imageProvider riêng (googleImage/Nano Banana).
       if (opts.imageProvider?.generateImage) return opts.imageProvider.generateImage(args)
       throw new Error('Router: cần sinh ảnh reference nhưng chưa cấu hình image provider. Đặt GEMINI_API_KEY trong engine/.env.')
+    },
+    async annotate(args) {
+      // feature 001: vẽ đường camera uỷ cho annotateProvider riêng (annotate.ts / mock).
+      if (opts.annotateProvider) return opts.annotateProvider.annotate(args)
+      throw new Error('Router: node "cameraPath" cần annotate nhưng chưa cấu hình annotate provider (annotate.ts).')
     },
   }
 }

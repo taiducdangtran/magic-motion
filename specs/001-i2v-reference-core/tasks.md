@@ -23,17 +23,17 @@
 - **US3 camera** (T020-T024): `cameraPath` node + `annotate.ts` + `camera_path` map — **chưa có gì**.
 - `spike-i2v.ts` + test `i2v-nodes`/`i2v-providers` — chưa có.
 
-## Phase 1: Setup
+## Phase 1: Setup ✅ (2026-07-07)
 
-- [ ] T001 Xác nhận baseline xanh trước khi thêm: `cd engine && pnpm test` (72/72) + `pnpm exec tsc --noEmit` sạch
-- [ ] T002 [P] Tạo skeleton rỗng: `engine/src/providers/annotate.ts`, `engine/scripts/spike-i2v.ts`, `engine/tests/i2v-nodes.test.ts`, `engine/tests/i2v-providers.test.ts`
+- [x] T001 Baseline xanh: `pnpm test` 72/72 + `tsc --noEmit` sạch (verify trước khi thêm)
+- [x] T002 [P] Skeleton: `providers/annotate.ts`, `scripts/spike-i2v.ts`, `tests/i2v-nodes.test.ts` (it.todo), `tests/i2v-providers.test.ts`
 
-## Phase 2: Foundational (blocking — types + interface, backward-compat)
+## Phase 2: Foundational (blocking — types + interface, backward-compat) ✅ (2026-07-07)
 
-- [ ] T003 Thêm type trong `engine/src/engine/types.ts`: build path `RefImage.role='first_frame'`; `CameraPathSpec {points,direction,motion,speed,style,guideColor}`; `i2vMode = 'subject'|'first_frame'|'camera_path'`
-- [ ] T004 Mở rộng `Provider.generateVideo` thêm `i2vMode?` (optional) trong `engine/src/engine/types.ts` — recipe p4/p5/p6 phải typecheck y nguyên
-- [ ] T005 Định nghĩa `interface AnnotateProvider { annotate(image, path): Promise<RefImage> }` trong `engine/src/engine/types.ts` + slot `router.annotateProvider`
-- [ ] T006 [P] `mock` provider trong `engine/src/providers/mock.ts`: `annotate()` trả placeholder (ghi số điểm path để assert); `generateVideo` phản chiếu `i2vMode` + số `referenceImages`
+- [x] T003 types.ts: `CameraPathSpec {points,motion,speed,direction?,style?,guideColor?}` + `CameraPathPoint{x,y}` + `I2vMode='subject'|'first_frame'|'camera_path'` (RefImage.role first_frame đã có)
+- [x] T004 `Provider.generateVideo` + `i2vMode?` (optional) — recipe p4/p5/p6 typecheck + chạy y nguyên (test "không i2vMode → subject" pass)
+- [x] T005 `interface AnnotateProvider { annotate({image,path}): Promise<RefImage> }` (object-arg theo contract §2) + `Provider.annotate?` optional + slot `router.annotateProvider`
+- [x] T006 [P] `mock`: `annotate()` trả placeholder role first_frame (ghi số điểm path); `generateVideo` phản chiếu `i2vMode`+`referenceImages`. Test `i2v-providers` 3/3 xanh (TDD red→green)
 
 ## Phase 3: ⚠️ VERIFY-FIRST GATE (Spike) — PASS mới được qua Phase 4
 
@@ -52,7 +52,7 @@
 **Independent test**: recipe 1 cảnh ảnh sản phẩm thật → sản phẩm khớp ảnh gốc, 0 chi tiết bịa.
 
 - [ ] T012 [P] [US1] Test mock (Vitest) map `first_frame` trong `engine/tests/i2v-providers.test.ts`: veo→`image` top-level / kling→image2video start / seedance→`content[]` khung đầu; provider không hỗ trợ → coerce+log
-- [ ] T013 [US1] `refNode` thêm mode `first_frame` trong `engine/src/nodes/index.ts` (`d.mode:'first_frame'` → `RefImage{role:'first_frame'}`); test trong `engine/tests/i2v-nodes.test.ts`
+- [ ] T013 [US1] `refNode` thêm mode `first_frame` trong `engine/src/nodes/input.ts` (reorg: refNode dời từ index.ts→input.ts) (`d.mode:'first_frame'` → `RefImage{role:'first_frame'}`); test trong `engine/tests/i2v-nodes.test.ts`
 - [ ] T014 [US1] Hoàn thiện map `first_frame` đầy đủ 3 adapter `engine/src/providers/{veo,kling,seedance}.ts`
 - [ ] T015 [US1] `engine/src/providers/router.ts`: truyền `i2vMode` + `referenceImages` xuyên `generateVideo`; cache key scene += i2vMode + danh tính ảnh
 - [ ] T016 [US1] Live verify 1 cảnh product (khi có key) → sản phẩm khớp ảnh; ghi kết quả
@@ -73,7 +73,7 @@
 
 - [ ] T020 [P] [US3] Test mock trong `engine/tests/i2v-nodes.test.ts`: node `cameraPath` (points<2 → ValidationError; gọi `annotate` đúng; skip-if-exists)
 - [ ] T021 [US3] Provider `engine/src/providers/annotate.ts` đầy đủ: render đường/mũi tên/orbit lên ảnh (Remotion still) → `out/annot-<hash>.png` skip-if-exists
-- [ ] T022 [US3] Node `cameraPath` trong `engine/src/nodes/index.ts` (accepts `reference` → output `reference` role first_frame + gắn `i2vMode='camera_path'`); typed-port validate toạ độ ∈ [0,1]
+- [ ] T022 [US3] Node `cameraPath` trong `engine/src/nodes/input.ts` (reorg: node reference/ingredient ở input.ts + đăng ký ở nodes/index.ts barrel) (accepts `reference` → output `reference` role first_frame + gắn `i2vMode='camera_path'`); typed-port validate toạ độ ∈ [0,1]
 - [ ] T023 [US3] Map `camera_path` adapter (seedance ưu tiên) + prompt "remove guide line"; wire `router.annotateProvider` trong `engine/src/index.ts`
 - [ ] T024 [US3] Live verify 1 cảnh camera path (khi có key) → camera theo đường + 0 vệt
 

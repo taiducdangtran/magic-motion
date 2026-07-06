@@ -83,6 +83,33 @@ export interface Reference {
   image?: RefImage
 }
 
+// ── i2v mode (feature 001) — chế độ image-to-video, adapter map ảnh theo mode ──
+export type I2vMode = 'subject' | 'first_frame' | 'camera_path'
+
+/** 1 điểm trên đường bay camera — toạ độ CHUẨN HOÁ [0,1] theo ảnh ref (x ngang, y dọc). */
+export interface CameraPathPoint {
+  x: number
+  y: number
+}
+/** Đường đi camera vẽ lên ảnh ref (feature 001 — bài toán 4, góc máy điện ảnh). */
+export interface CameraPathSpec {
+  points: CameraPathPoint[] // polyline ≥ 2 điểm (validate ở node cameraPath)
+  motion: 'linear' | 'orbit' // orbit = vòng quanh chủ thể (thường ở đoạn cuối)
+  speed: 'slow' | 'medium' | 'fast' // → map vào prompt
+  direction?: 'forward' | 'reverse' // chiều đi camera (mặc định forward)
+  style?: string // vd "cinematic drone", "handheld"
+  guideColor?: string // màu đường annotate vẽ lên ảnh (mặc định đỏ)
+}
+
+/**
+ * AnnotateProvider (feature 001) — vẽ đường bay/mũi tên/orbit lên ảnh ref → ảnh annotated
+ * (role 'first_frame') để i2v camera_path. Bản thật = Remotion still; mock = placeholder.
+ * Wire vào router.annotateProvider (khuôn imageProvider/ttsProvider).
+ */
+export interface AnnotateProvider {
+  annotate(args: { image: RefImage; path: CameraPathSpec }): Promise<RefImage> // ảnh annotated, role 'first_frame', lưu out/annot-<hash>.png
+}
+
 // ── Provider (giấu chi tiết API model; Phase 0 = mock) ──
 export interface Provider {
   generateVideo(args: {
@@ -91,11 +118,14 @@ export interface Provider {
     aspectRatio?: string
     durationSeconds?: number
     referenceImages?: RefImage[] // Phase 6 — ảnh chủ thể (subject) / first-frame
+    i2vMode?: I2vMode // feature 001 — chế độ i2v (mặc định 'subject' → backward-compat p4/p5/p6)
   }): Promise<PortValue>
   /** Text-to-speech (Phase 5 — ElevenLabs). Trả PortValue type 'audio' với value.uri (mp3 đã tải về outDir). */
   tts(args: { text: string; voiceId?: string; modelId?: string }): Promise<PortValue>
   /** Phase 6 — text-to-image (Nano Banana). OPTIONAL: chỉ mock + googleImage implement; video provider bỏ qua. */
   generateImage?(args: { prompt: string; model?: string; aspectRatio?: string }): Promise<PortValue>
+  /** feature 001 — vẽ đường camera lên ảnh ref. OPTIONAL (khuôn generateImage): router uỷ cho annotateProvider. */
+  annotate?(args: { image: RefImage; path: CameraPathSpec }): Promise<RefImage>
 }
 
 // ── Bản dựng video CHƯA render (Phase 4a) — Remotion render lazy 1 pass ở node cuối ──
