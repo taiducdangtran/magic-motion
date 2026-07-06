@@ -3,6 +3,7 @@ Sync Impact Report — 2026-07-06
 - Version: (template chưa phê chuẩn) → 1.0.0 → 1.1.0
 - 1.0.0 [MAJOR]: phê chuẩn bản đầu — thiết lập 7 nguyên tắc nền.
 - 1.1.0 [MINOR]: thêm mục "Bài Toán Cốt Lõi — 6 North-Star Problems (v1)" (6 bài toán anh chốt 2026-07-06).
+- 1.1.1 [PATCH]: `references/` chuyển plans/ → root repo (gitignore); thêm `.specify/BACKLOG.md` vào nguồn kế hoạch.
 - Principles (mới, I–VII):
     I.   Internal-First, Best-in-Wedge (định vị 2 nấc)
     II.  Build-vs-Buy (chỉ tự build phần khác biệt)
@@ -146,9 +147,9 @@ Kiến trúc 5 tầng: API → Orchestrator → Graph Engine → Nodes → Provi
 - Làm **TỪNG PHASE / lát một**, trình duyệt rồi mới qua phase kế — KHÔNG làm hàng loạt một lượt.
 - **Quality gate mỗi phase:** (1) `pnpm test` xanh · (2) `tsc` sạch · (3) verify live (hoặc ghi rõ
   "chưa verify" + lý do).
-- **Nguồn kế hoạch:** `.specify/` là nguồn planning chính (constitution / spec / plan / tasks).
-  `research/` + `references/` giữ ở `plans/` (tư liệu, KHÔNG phải kế hoạch). Ghi tiến độ vào đúng
-  artifact đang làm.
+- **Nguồn kế hoạch:** `.specify/` là nguồn planning chính (constitution / spec / plan / tasks / BACKLOG).
+  `research/` giữ ở `plans/`; `references/` ở **root repo** (đều gitignore, đều là tư liệu — KHÔNG
+  phải kế hoạch). Ghi tiến độ vào đúng artifact đang làm.
 - Nghiên cứu trước khi làm; chủ động phản biện hướng đang làm; đề xuất phương án tốt hơn +
   ghi vướng mắc vào plan để không miss.
 
@@ -162,4 +163,4 @@ Kiến trúc 5 tầng: API → Orchestrator → Graph Engine → Nodes → Provi
 - **Guidance runtime:** `plans/KE-HOACH-magic-motion.md` (lịch sử thiết kế + trạng thái phase) ·
   `README.md` (Golden Record cấp cao).
 
-**Version**: 1.1.0 | **Ratified**: 2026-07-06 | **Last Amended**: 2026-07-06
+**Version**: 1.1.1 | **Ratified**: 2026-07-06 | **Last Amended**: 2026-07-06

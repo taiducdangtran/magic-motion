@@ -22,3 +22,6 @@ dist/
 
 # Kế hoạch & nghiên cứu nội bộ (tư liệu đối thủ/đối tác — private, không lên git)
 plans/
+
+# Repo tham khảo (14 repo clone ~1.3GB, đưa ra từ plans/ — KHÔNG commit)
+references/
