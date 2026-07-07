@@ -94,6 +94,12 @@ export function createKlingClient(opts: {
   }
 }
 
+/** Kling chỉ nhận duration "5" hoặc "10" giây (string) — map giá trị recipe về gần nhất (ngưỡng 7.5s: 8→10, 7→5). */
+export function klingDuration(sec?: number): '5' | '10' | undefined {
+  if (!sec) return undefined
+  return sec < 7.5 ? '5' : '10'
+}
+
 export function createKlingProvider(opts: KlingProviderOptions): Provider {
   const client: KlingClient =
     opts.client ?? createKlingClient({ apiKey: opts.apiKey, accessKey: opts.accessKey, secretKey: opts.secretKey, host: opts.host })
@@ -104,6 +110,7 @@ export function createKlingProvider(opts: KlingProviderOptions): Provider {
     async generateVideo({ model, prompt, aspectRatio, durationSeconds, referenceImages }): Promise<PortValue> {
       const useModel = opts.model ?? (model && !model.includes('mock') ? model : defaultModel)
       const ar = aspectRatio === '16:9' ? '16:9' : aspectRatio === '1:1' ? '1:1' : '9:16'
+      const dur = klingDuration(durationSeconds) // Kling chỉ nhận 5/10s → map (8→10)
       // Phase 6 [VERIFY LIVE]: subject-ref chỉ kling-v1-6 + endpoint multi-image2video (image_list ≤4).
       const subjectRefs = (referenceImages ?? []).filter((r) => (r.role ?? 'subject') === 'subject')
 
@@ -119,7 +126,7 @@ export function createKlingProvider(opts: KlingProviderOptions): Provider {
                 prompt,
                 image_list: subjectRefs.slice(0, 4).map((im) => ({ image: im.bytes })),
                 aspect_ratio: ar,
-                ...(durationSeconds ? { duration: String(durationSeconds) } : {}),
+                ...(dur ? { duration: dur } : {}),
               },
               '/v1/videos/multi-image2video',
             )
@@ -128,7 +135,7 @@ export function createKlingProvider(opts: KlingProviderOptions): Provider {
               model_name: useModel,
               prompt,
               aspect_ratio: ar,
-              ...(durationSeconds ? { duration: String(durationSeconds) } : {}),
+              ...(dur ? { duration: dur } : {}),
             })
           }
           if (r.code !== 0 || !r.data?.task_id) {
@@ -159,7 +166,7 @@ export function createKlingProvider(opts: KlingProviderOptions): Provider {
 
       let localPath: string | undefined
       if (doDownload && opts.outDir) {
-        localPath = join(opts.outDir, `${hashKey(useModel, prompt, ar, durationSeconds)}.mp4`)
+        localPath = join(opts.outDir, `kling-${hashKey(useModel, prompt, ar, durationSeconds)}.mp4`)
         await downloadKlingVideo(remoteUri, localPath)
       }
 

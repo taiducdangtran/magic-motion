@@ -120,7 +120,7 @@ export function createSeedanceProvider(opts: SeedanceProviderOptions): Provider 
 
       let localPath: string | undefined
       if (doDownload && opts.outDir) {
-        localPath = join(opts.outDir, `${hashKey(useModel, prompt, ratio, durationSeconds)}.mp4`)
+        localPath = join(opts.outDir, `seedance-${hashKey(useModel, prompt, ratio, durationSeconds)}.mp4`)
         await downloadSeedanceVideo(remoteUri, localPath)
       }
 

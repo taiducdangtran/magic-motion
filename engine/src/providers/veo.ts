@@ -100,7 +100,7 @@ export function createVeoProvider(opts: VeoProviderOptions): Provider {
 
       let localPath: string | undefined
       if (doDownload && opts.outDir) {
-        localPath = join(opts.outDir, `${hashKey(useModel, prompt, ar, durationSeconds)}.mp4`)
+        localPath = join(opts.outDir, `veo-${hashKey(useModel, prompt, ar, durationSeconds)}.mp4`)
         await downloadVideo(remoteUri, opts.apiKey ?? '', localPath)
       }
 

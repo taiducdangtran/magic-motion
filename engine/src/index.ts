@@ -7,6 +7,8 @@ import { mockProvider, mockRenderer } from './providers/mock.js'
 import { createVeoProvider } from './providers/veo.js'
 import { createKlingProvider } from './providers/kling.js'
 import { createSeedanceProvider } from './providers/seedance.js'
+import { createFalProvider } from './providers/fal.js'
+import { createOmniFlashProvider } from './providers/omniFlash.js'
 import { createElevenLabsProvider } from './providers/elevenlabs.js'
 import { createGoogleImageProvider } from './providers/googleImage.js'
 import { createRouterProvider, defaultRoute } from './providers/router.js'
@@ -60,6 +62,11 @@ async function main(): Promise<void> {
       providers.kling = createKlingProvider({ apiKey: klingKey, accessKey: klingAk, secretKey: klingSk, model, outDir, onProgress })
     const seedance = process.env.SEEDANCE_API_KEY
     if (seedance) providers.seedance = createSeedanceProvider({ apiKey: seedance, model, outDir, onProgress })
+    // fal.ai (aggregator): scene dùng model "fal-ai/…" → route sang fal. Bật khi có FAL_KEY.
+    const falKey = process.env.FAL_KEY || process.env.FAL_API_KEY
+    if (falKey) providers.fal = createFalProvider({ apiKey: falKey, model, outDir, onProgress })
+    // Gemini Omni Flash (video qua Interactions API — KHÁC Veo): dùng chung GEMINI_API_KEY. Model "gemini-omni-flash*".
+    if (gemini) providers.omniflash = createOmniFlashProvider({ apiKey: gemini, model, outDir })
 
     const configured = Object.keys(providers)
     if (configured.length === 0) {
@@ -67,6 +74,7 @@ async function main(): Promise<void> {
       console.error('   GEMINI_API_KEY=...      (Veo — https://aistudio.google.com/, bật billing)')
       console.error('   KLING_API_KEY=...       (Kling — api-singapore.klingai.com; hoặc KLING_ACCESS_KEY + KLING_SECRET_KEY)')
       console.error('   SEEDANCE_API_KEY=...    (Seedance — BytePlus ModelArk / Volcengine Ark)')
+      console.error('   FAL_KEY=...             (fal.ai — cổng nhiều model; recipe đặt model "fal-ai/…")')
       console.error('   ELEVENLABS_API_KEY=...  (voice tiếng Việt — Phase 5; tuỳ chọn ELEVENLABS_VOICE_ID)\n')
       process.exit(1)
     }

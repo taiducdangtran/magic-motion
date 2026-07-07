@@ -78,7 +78,7 @@ export function createElevenLabsProvider(opts: ElevenLabsProviderOptions): Provi
 
       let uri = `elevenlabs://${useVoice}/${hashKey(useModel, useVoice, text)}.mp3`
       if (doDownload) {
-        const localPath = join(outDir, `voice-${hashKey(useModel, useVoice, text)}.mp3`)
+        const localPath = join(outDir, `elevenlabs-voice-${hashKey(useModel, useVoice, text)}.mp3`)
         await mkdir(dirname(localPath), { recursive: true })
         await writeFile(localPath, buf)
         uri = localPath
