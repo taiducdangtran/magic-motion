@@ -1,0 +1,6 @@
+# Workspace nhẹ cho phần UI (apps/*). engine/ CỐ Ý đứng độc lập (đã có install + lock riêng,
+# 82 test pass) — không kéo vào workspace để không đụng bản engine đang chạy.
+packages:
+  - 'apps/*'
+allowBuilds:
+  esbuild: true

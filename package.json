@@ -1,0 +1,14 @@
+{
+  "name": "magic-motion",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Magic Motion — root workspace cho UI (apps/api + apps/web). Engine ở engine/ (độc lập).",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"pnpm --dir apps/api dev\" \"pnpm --dir apps/web dev\"",
+    "dev:api": "pnpm --dir apps/api dev",
+    "dev:web": "pnpm --dir apps/web dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

@@ -8,6 +8,16 @@ export const scene: NodeDef = {
   category: 'video',
   accepts: ['storyboard'],
   output: 'video',
+  params: [
+    { name: 'sceneIndex', label: 'Cảnh số (index)', type: 'number', default: 0 },
+    {
+      name: 'model',
+      label: 'Model video',
+      type: 'string',
+      default: 'veo-3.1-fast-generate-preview',
+      placeholder: 'veo-* / kling-* / seedance-* / fal-ai/*',
+    },
+  ],
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const sb = ctx.inputs.find((i) => i.type === 'storyboard')?.value as any
     if (!sb) throw new Error(`scene "${ctx.nodeId}": thiếu storyboard đầu vào`)

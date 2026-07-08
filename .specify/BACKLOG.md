@@ -7,6 +7,7 @@
 | # | Feature | Bài toán / Roadmap | Trạng thái |
 |---|---|---|---|
 | 001 | **i2v Reference Core** | North-Star 1-2-3-4 (consistency + product + camera) | 🔄 spec+plan xong; chờ tasks/spike |
+| 002 | **Magic Canvas (node-editor UI)** | roadmap P9 (HTTP API) + tự build canvas video (2PM chỉ làm ảnh) | 🔄 Lát 1-3 XONG & verify (engine schema + apps/api Fastify + apps/web React Flow, `pnpm dev`); còn Lát 4 (SSE live) + Lát 5 (real mode). `specs/002-magic-canvas/design.md` |
 | — | **Motion Graphics & Brand** | North-Star 6 + roadmap P4b | ⬜ backlog — transition phong phú, logo/CTA, brand-kit 3 thương hiệu, hook text (nền Phase 4 Remotion) |
 | — | **Cost-aware Routing** | roadmap P7 + điểm nóng research (§10.3 KE-HOACH) | ⬜ backlog — ước tính `$/graph` trước render; cheap-draft/premium-hero; metadata `costPerSec` mỗi provider |
 | — | **Multi-aspect Export** | roadmap P8 (mốc acceptance v1) | ⬜ backlog — xuất 16:9 / 9:16 / 1:1 |
