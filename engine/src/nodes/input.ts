@@ -10,6 +10,7 @@ export const triggerStart: NodeDef = {
   category: 'control',
   accepts: [],
   output: 'trigger',
+  params: [], // node bắt đầu — không có config
   async compute(): Promise<PortValue> {
     return { type: 'trigger', value: true }
   },
@@ -32,6 +33,14 @@ export function refNode(type: string): NodeDef {
     category: 'ingredient',
     accepts: [],
     output: 'reference',
+    params: [
+      { name: 'name', label: 'Tên', type: 'string', default: '', placeholder: 'vd: Người đọc sách' },
+      { name: 'description', label: 'Mô tả', type: 'text', default: '', placeholder: 'Ngoại hình / đặc điểm chi tiết' },
+      { name: 'image', label: 'Ảnh tham chiếu', type: 'image', optional: true },
+      { name: 'generateImage', label: 'Tự sinh ảnh (Nano Banana)', type: 'boolean', default: false },
+      { name: 'imagePrompt', label: 'Prompt sinh ảnh', type: 'text', optional: true, placeholder: 'Thiếu → dùng tên + mô tả' },
+      { name: 'imageModel', label: 'Model sinh ảnh', type: 'string', optional: true },
+    ],
     async compute(ctx: ComputeCtx): Promise<PortValue> {
       const d = ctx.data
       const base = { kind: type, name: (d.name as string) ?? '', description: (d.description as string) ?? '' }

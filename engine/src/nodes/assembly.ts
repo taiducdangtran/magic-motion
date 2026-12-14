@@ -8,6 +8,7 @@ export const concat: NodeDef = {
   category: 'assembly',
   accepts: ['video'],
   output: 'video',
+  params: [], // ghép thuần theo sceneIndex — không config
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const clips = ctx.inputs
       .filter((i) => i.type === 'video')
@@ -37,6 +38,7 @@ export const exportNode: NodeDef = {
   category: 'output',
   accepts: ['video'],
   output: 'final',
+  params: [], // giao sản phẩm cuối — không config
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const vids = ctx.inputs.filter((i) => i.type === 'video')
     if (vids.length === 0) throw new Error(`export "${ctx.nodeId}": thiếu video đầu vào`)
@@ -78,6 +80,11 @@ export const sequence: NodeDef = {
   category: 'assembly',
   accepts: ['video'],
   output: 'composition',
+  params: [
+    { name: 'fps', label: 'FPS', type: 'number', default: 24 },
+    { name: 'transition', label: 'Chuyển cảnh', type: 'enum', options: ['fade', 'slide', 'wipe', 'flip', 'none'], default: 'fade' },
+    { name: 'transitionDurationFrames', label: 'Độ dài chuyển (frame)', type: 'number', default: 15 },
+  ],
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const clipsRaw = ctx.inputs
       .filter((i) => i.type === 'video')
@@ -120,6 +127,10 @@ export const textOverlay: NodeDef = {
   category: 'assembly',
   accepts: ['composition'],
   output: 'composition',
+  params: [
+    { name: 'subtitles', label: 'Phụ đề (từ lời thoại)', type: 'boolean', default: true },
+    { name: 'titles', label: 'Tiêu đề cảnh', type: 'boolean', default: false },
+  ],
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const spec = ctx.inputs.find((i) => i.type === 'composition')?.value as any
     if (!spec) throw new Error(`textOverlay "${ctx.nodeId}": thiếu composition đầu vào`)
@@ -141,6 +152,7 @@ export const render: NodeDef = {
   category: 'assembly',
   accepts: ['composition'],
   output: 'video',
+  params: [], // render 1 pass (Remotion) — không config
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const spec = ctx.inputs.find((i) => i.type === 'composition')?.value as any
     if (!spec) throw new Error(`render "${ctx.nodeId}": thiếu composition đầu vào`)

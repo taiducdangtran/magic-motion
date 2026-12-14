@@ -25,9 +25,12 @@ export interface PortValue {
 
 export interface ParamSpec {
   name: string
-  type: 'string' | 'number' | 'boolean' | 'enum'
-  options?: string[]
+  label?: string // nhãn hiển thị (UI); thiếu → dùng name
+  type: 'string' | 'text' | 'number' | 'boolean' | 'enum' | 'image' | 'shots'
+  options?: string[] // cho type 'enum'
   default?: unknown
+  placeholder?: string // gợi ý nhập (UI)
+  optional?: boolean // field không bắt buộc
 }
 
 /** Định nghĩa 1 loại node (đăng ký vào registry). */
@@ -67,6 +70,20 @@ export interface GraphJSON {
   nodes: GraphNode[]
   edges: GraphEdge[]
   viewport?: unknown
+}
+
+/**
+ * Node schema đã serialize (bỏ hàm compute) — hợp đồng canvas↔engine.
+ * API `/nodes/schema` trả mảng này để web dựng palette (theo category) + Inspector (theo params)
+ * + validate typed-port (accepts/output). Thêm node ở engine → tự hiện trên canvas, khỏi sửa UI.
+ */
+export interface NodeSchema {
+  type: string
+  kind: NodeKind
+  category: string
+  accepts: PortType[]
+  output: PortType | null
+  params: ParamSpec[]
 }
 
 // ── Reference image (Phase 6) — nhất quán nhân vật/đạo cụ/bối cảnh ──

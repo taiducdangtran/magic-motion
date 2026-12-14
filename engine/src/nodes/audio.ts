@@ -8,6 +8,12 @@ export const voice: NodeDef = {
   category: 'audio',
   accepts: ['composition'],
   output: 'composition',
+  params: [
+    { name: 'enabled', label: 'Bật lồng tiếng', type: 'boolean', default: true },
+    { name: 'voiceId', label: 'Voice ID (ElevenLabs)', type: 'string', optional: true },
+    { name: 'model', label: 'Model TTS', type: 'string', optional: true },
+    { name: 'volume', label: 'Âm lượng voice (0–1)', type: 'number', optional: true },
+  ],
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const spec = ctx.inputs.find((i) => i.type === 'composition')?.value as any
     if (!spec) throw new Error(`voice "${ctx.nodeId}": thiếu composition đầu vào`)
@@ -42,6 +48,13 @@ export const audioMix: NodeDef = {
   category: 'audio',
   accepts: ['composition'],
   output: 'composition',
+  params: [
+    { name: 'keepSceneAudio', label: 'Giữ tiếng gốc clip', type: 'boolean', default: false },
+    { name: 'music', label: 'Nhạc nền (đường dẫn file)', type: 'string', optional: true, placeholder: 'file nhạc trong outDir' },
+    { name: 'musicVolume', label: 'Âm lượng nhạc (0–1)', type: 'number', default: 0.2 },
+    { name: 'voiceVolume', label: 'Âm lượng voice (0–1)', type: 'number', optional: true },
+    { name: 'sceneAudioVolume', label: 'Âm lượng tiếng gốc (0–1)', type: 'number', optional: true },
+  ],
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const spec = ctx.inputs.find((i) => i.type === 'composition')?.value as any
     if (!spec) throw new Error(`audioMix "${ctx.nodeId}": thiếu composition đầu vào`)

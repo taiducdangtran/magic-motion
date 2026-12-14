@@ -7,6 +7,14 @@ export const script: NodeDef = {
   category: 'brain',
   accepts: ['trigger', 'reference'],
   output: 'storyboard',
+  params: [
+    { name: 'topic', label: 'Chủ đề', type: 'string', default: '', placeholder: 'Chủ đề video' },
+    { name: 'style', label: 'Phong cách', type: 'string', default: 'cinematic', placeholder: 'cinematic, documentary, vlog...' },
+    { name: 'aspectRatio', label: 'Tỉ lệ khung', type: 'enum', options: ['9:16', '16:9', '1:1'], default: '9:16' },
+    { name: 'fps', label: 'FPS', type: 'number', default: 24 },
+    { name: 'duration', label: 'Thời lượng/cảnh (giây)', type: 'number', default: 8 },
+    { name: 'shots', label: 'Phân cảnh (storyboard)', type: 'shots', default: [] }, // editor riêng ở Inspector
+  ],
   async compute(ctx: ComputeCtx): Promise<PortValue> {
     const references = ctx.inputs.filter((i) => i.type === 'reference').map((i) => i.value)
     const d = ctx.data

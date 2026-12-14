@@ -9,6 +9,8 @@ import type { Provider, PortValue, AnnotateProvider } from '../engine/types.js'
 /** Suy ra "họ model" từ tên model (khớp chuỗi con — bền với hậu tố -preview / -pro / region prefix). */
 export function defaultRoute(model: string): string {
   const m = model.toLowerCase()
+  if (m.startsWith('fal-ai/') || m.startsWith('fal/')) return 'fal' // aggregator — CHECK TRƯỚC: "fal-ai/kling-video/…" vẫn đi cổng fal, không rơi sang kling
+  if (m.includes('omni-flash')) return 'omniflash' // Gemini Omni Flash — video qua Interactions API (KHÁC Veo)
   if (m.includes('kling')) return 'kling'
   if (m.includes('seedance')) return 'seedance' // gồm seedance-* / doubao-seedance-* / dreamina-seedance-*
   if (m.includes('veo')) return 'veo'
